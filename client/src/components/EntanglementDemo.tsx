@@ -3,6 +3,9 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Zap, RotateCcw } from "lucide-react";
 import { useState } from "react";
+import { useMutation } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
+import type { EntanglementResult } from "@shared/schema";
 
 export function EntanglementDemo() {
   const [isEntangled, setIsEntangled] = useState(false);
@@ -17,24 +20,32 @@ export function EntanglementDemo() {
     console.log('Bell state created - qubits are now entangled');
   };
 
+  const entanglementMutation = useMutation({
+    mutationFn: async () => {
+      return apiRequest<EntanglementResult>("/api/quantum/entanglement", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" }
+      });
+    },
+    onSuccess: (data) => {
+      setQubit1(data.measurement1);
+      setQubit2(data.measurement2);
+      setMeasurements([...measurements, { q1: data.measurement1, q2: data.measurement2 }]);
+      console.log(`Entangled measurement: Q1=${data.measurement1}, Q2=${data.measurement2}, Correlated=${data.correlated}`);
+    },
+    onError: (error) => {
+      console.error('Entanglement measurement failed:', error);
+    }
+  });
+
   const measureQubit1 = () => {
     if (!isEntangled || qubit1 !== null) return;
-    
-    const result = Math.random() > 0.5 ? 1 : 0;
-    setQubit1(result);
-    setQubit2(result);
-    setMeasurements([...measurements, { q1: result, q2: result }]);
-    console.log(`Qubit 1 measured: ${result}, Qubit 2 collapsed to: ${result}`);
+    entanglementMutation.mutate();
   };
 
   const measureQubit2 = () => {
     if (!isEntangled || qubit2 !== null) return;
-    
-    const result = Math.random() > 0.5 ? 1 : 0;
-    setQubit1(result);
-    setQubit2(result);
-    setMeasurements([...measurements, { q1: result, q2: result }]);
-    console.log(`Qubit 2 measured: ${result}, Qubit 1 collapsed to: ${result}`);
+    entanglementMutation.mutate();
   };
 
   const reset = () => {

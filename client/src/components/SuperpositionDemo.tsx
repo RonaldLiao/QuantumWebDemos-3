@@ -3,27 +3,41 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Play, RotateCcw } from "lucide-react";
 import { useState } from "react";
+import { useMutation } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
+import type { SuperpositionResult } from "@shared/schema";
 
 export function SuperpositionDemo() {
   const [classicalResults, setClassicalResults] = useState<number[]>([]);
   const [quantumResults, setQuantumResults] = useState<number[]>([]);
   const [isRunning, setIsRunning] = useState(false);
 
+  const quantumSimulationMutation = useMutation({
+    mutationFn: async (trials: number) => {
+      return apiRequest<SuperpositionResult>("/api/quantum/superposition", {
+        method: "POST",
+        body: JSON.stringify({ trials }),
+        headers: { "Content-Type": "application/json" }
+      });
+    },
+    onSuccess: (data, trials) => {
+      const classical: number[] = [];
+      for (let i = 0; i < trials; i++) {
+        classical.push(Math.random() > 0.5 ? 1 : 0);
+      }
+      setClassicalResults(classical);
+      setQuantumResults(data.measurements);
+      setIsRunning(false);
+    },
+    onError: (error) => {
+      console.error('Quantum simulation failed:', error);
+      setIsRunning(false);
+    }
+  });
+
   const runSimulation = (trials: number) => {
     setIsRunning(true);
-    console.log(`Running ${trials} trials for classical and quantum coin flips`);
-
-    const classical: number[] = [];
-    const quantum: number[] = [];
-
-    for (let i = 0; i < trials; i++) {
-      classical.push(Math.random() > 0.5 ? 1 : 0);
-      quantum.push(Math.random() > 0.5 ? 1 : 0);
-    }
-
-    setClassicalResults(classical);
-    setQuantumResults(quantum);
-    setIsRunning(false);
+    quantumSimulationMutation.mutate(trials);
   };
 
   const reset = () => {

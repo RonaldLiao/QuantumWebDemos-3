@@ -3,6 +3,9 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Play, RotateCcw } from "lucide-react";
 import { useState } from "react";
+import { useMutation } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
+import type { CircuitResult } from "@shared/schema";
 
 type Gate = "H" | "X" | "Y" | "Z" | "CNOT";
 
@@ -28,22 +31,42 @@ export function CircuitVisualizer() {
   const [isRunning, setIsRunning] = useState(false);
   const [results, setResults] = useState<{ state: string; probability: number }[]>([]);
 
-  const handleRun = () => {
-    setIsRunning(true);
-    console.log('Running quantum circuit with gates:', circuitGates);
-    
-    setTimeout(() => {
-      const mockResults = [
-        { state: "|00⟩", probability: Math.random() * 100 },
-        { state: "|01⟩", probability: Math.random() * 100 },
-        { state: "|10⟩", probability: Math.random() * 100 },
-        { state: "|11⟩", probability: Math.random() * 100 },
-      ];
-      const total = mockResults.reduce((sum, r) => sum + r.probability, 0);
-      const normalized = mockResults.map(r => ({ ...r, probability: (r.probability / total) * 100 }));
-      setResults(normalized);
+  const executeCircuitMutation = useMutation({
+    mutationFn: async (gates: CircuitGate[]) => {
+      const payload = {
+        gates: gates.map(g => ({
+          type: g.type,
+          qubit: g.qubit,
+          position: g.position,
+          target: g.target
+        })),
+        shots: 1000
+      };
+      return apiRequest<CircuitResult>("/api/quantum/execute", {
+        method: "POST",
+        body: JSON.stringify(payload),
+        headers: { "Content-Type": "application/json" }
+      });
+    },
+    onSuccess: (data) => {
+      const total = Object.values(data.counts).reduce((sum, count) => sum + count, 0);
+      const formattedResults = Object.entries(data.counts).map(([state, count]) => ({
+        state: `|${state}⟩`,
+        probability: (count / total) * 100
+      }));
+      setResults(formattedResults.sort((a, b) => b.probability - a.probability));
       setIsRunning(false);
-    }, 1000);
+    },
+    onError: (error) => {
+      console.error('Circuit execution failed:', error);
+      setIsRunning(false);
+    }
+  });
+
+  const handleRun = () => {
+    if (circuitGates.length === 0) return;
+    setIsRunning(true);
+    executeCircuitMutation.mutate(circuitGates);
   };
 
   const handleReset = () => {
