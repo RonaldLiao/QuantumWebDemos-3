@@ -64,9 +64,19 @@ export function EntanglementDemo() {
     <Card className="p-8">
       <div className="mb-6">
         <h3 className="text-xl md:text-2xl font-semibold mb-2">Quantum Entanglement Explorer</h3>
-        <p className="text-sm text-muted-foreground">
+        <p className="text-sm text-muted-foreground mb-4">
           Create entangled Bell states and observe the mysterious correlation between measurements
         </p>
+        <div className="bg-muted/30 rounded-md p-4 space-y-2">
+          <p className="text-sm font-medium">How to use:</p>
+          <ol className="text-sm text-muted-foreground space-y-1 list-decimal list-inside">
+            <li>Click <span className="font-semibold">"Create Bell State |Φ+⟩"</span> to entangle two qubits</li>
+            <li>Both qubits will enter superposition (shown by spinning animation)</li>
+            <li>Click <span className="font-semibold">"Measure Qubit A"</span> - it collapses to either |0⟩ or |1⟩</li>
+            <li>Watch Qubit B instantly collapse to the <span className="font-semibold">same state</span> (that's entanglement!)</li>
+            <li>The correlation tracker shows they match 100% of the time - demonstrating "spooky action at a distance"</li>
+          </ol>
+        </div>
       </div>
 
       <div className="flex flex-wrap gap-3 mb-8">

@@ -95,9 +95,18 @@ export function CircuitVisualizer() {
     <Card className="p-8">
       <div className="mb-6">
         <h3 className="text-xl md:text-2xl font-semibold mb-2">Quantum Circuit Builder</h3>
-        <p className="text-sm text-muted-foreground">
+        <p className="text-sm text-muted-foreground mb-4">
           Select a gate and click on the circuit grid to build your quantum circuit
         </p>
+        <div className="bg-muted/30 rounded-md p-4 space-y-2">
+          <p className="text-sm font-medium">How to use:</p>
+          <ol className="text-sm text-muted-foreground space-y-1 list-decimal list-inside">
+            <li>Click on a gate button (H, X, Y, Z, or CNOT) to select it</li>
+            <li>Click on any grid position to place the selected gate on a qubit</li>
+            <li>Click <span className="font-semibold">"Run"</span> to execute your circuit and see quantum measurement results</li>
+            <li>Try placing an <span className="font-mono font-semibold">H</span> gate on qubit 0 to see superposition in action!</li>
+          </ol>
+        </div>
       </div>
 
       <div className="grid lg:grid-cols-[300px_1fr_280px] gap-8">

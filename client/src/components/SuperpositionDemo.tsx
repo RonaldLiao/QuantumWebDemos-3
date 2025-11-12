@@ -65,9 +65,18 @@ export function SuperpositionDemo() {
     <Card className="p-8">
       <div className="mb-6">
         <h3 className="text-xl md:text-2xl font-semibold mb-2">Superposition: Quantum vs Classical</h3>
-        <p className="text-sm text-muted-foreground">
+        <p className="text-sm text-muted-foreground mb-4">
           Compare classical random coin flips with quantum superposition-based randomness
         </p>
+        <div className="bg-muted/30 rounded-md p-4 space-y-2">
+          <p className="text-sm font-medium">How to use:</p>
+          <ol className="text-sm text-muted-foreground space-y-1 list-decimal list-inside">
+            <li>Click <span className="font-semibold">"10 Trials"</span>, <span className="font-semibold">"50 Trials"</span>, or <span className="font-semibold">"100 Trials"</span> to run the experiment</li>
+            <li>The left side shows normal coin flips (classical randomness)</li>
+            <li>The right side shows quantum measurements using Hadamard gates (quantum superposition)</li>
+            <li>Both will be close to 50/50, but quantum uses true superposition collapsing upon measurement</li>
+          </ol>
+        </div>
       </div>
 
       <div className="flex flex-wrap gap-3 mb-8">
